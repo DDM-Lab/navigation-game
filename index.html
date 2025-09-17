@@ -260,7 +260,7 @@
             constructor() {
                 this.ROWS = 4;
                 this.COLS = 6;
-                this.MAX_EPISODES = 4;
+                this.MAX_EPISODES = 5;
                 this.MAX_STEPS = 20; 
                 
                 // bottom-left
@@ -278,6 +278,8 @@
                 this.CLIFF_REWARD = -5;
                 this.LOW_GOAL_REWARD = 5;
                 this.HIGH_GOAL_REWARD = 50;
+
+                this.sessionID = `mname_${crypto.randomUUID()}`; 
                 
                 this.reset();
                 this.initializeGame();
@@ -426,7 +428,8 @@
                     reward: reward,
                     return_so_far: this.totalReturn,
                     terminal: this.isTerminal(newPos),
-                    step_limit_reached: this.steps >= this.MAX_STEPS
+                    step_limit_reached: this.steps >= this.MAX_STEPS,
+                    mname: this.sessionID
                 });
                 
                 this.updateDisplay();
@@ -498,7 +501,7 @@
                     return;
                 }
                 //convert logs to CSV format
-                const headers = ['episode', 'step', 'action', 'from_row', 'from_col', 'to_row', 'to_col', 'reward', 'return_so_far', 'terminal', 'step_limit_reached'];
+                const headers = ['episode', 'step', 'action', 'from_row', 'from_col', 'to_row', 'to_col', 'reward', 'return_so_far', 'terminal', 'step_limit_reached', 'mname'];
                 const csvContent = [
                     headers.join(','),
                     ...this.logs.map(log => headers.map(key => log[key]).join(','))
@@ -508,7 +511,7 @@
                 const link = document.createElement('a');
                 const url = URL.createObjectURL(blob);
                 link.setAttribute('href', url);
-                link.setAttribute('download', 'treasure_hunting_game_logs.csv');
+                link.setAttribute('download', `treasure_hunting_game_logs_${this.sessionID}.csv`);
                 link.style.visibility = 'hidden';
                 document.body.appendChild(link);
                 link.click();
